@@ -1,0 +1,16 @@
+@echo off
+REM Copy this file to deploy.bat (which is gitignored) and edit the two values
+REM below for your environment. Then run `deploy.bat` from any shell to push the
+REM built plugin jar to your server via scp.
+
+set "SSH_KEY=C:\path\to\your\private\key"
+set "REMOTE=user@your.server.ip:/absolute/path/to/server/plugins"
+
+scp -i "%SSH_KEY%" "%~dp0plugin\build\libs\stats-plugin.jar" "%REMOTE%"
+if errorlevel 1 (
+    echo.
+    echo Deploy failed with exit code %errorlevel%.
+    exit /b %errorlevel%
+)
+echo.
+echo Deployed stats-plugin.jar.

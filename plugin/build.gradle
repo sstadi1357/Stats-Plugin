@@ -1,0 +1,71 @@
+plugins {
+    id 'java'
+    id 'com.gradleup.shadow' version '8.3.6'
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'papermc'
+        url = uri('https://repo.papermc.io/repository/maven-public/')
+    }
+}
+
+java {
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
+}
+
+ext {
+    springBootVersion = '3.5.0'
+}
+
+// Tomcat keeps sneaking in through both starter-web and starter-websocket
+// transitives; a global exclude is the only reliable way to keep it out.
+// log4j-to-slf4j conflicts with Paper's own log4j2 config (StructuredLogLayout).
+configurations.all {
+    exclude group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat'
+    exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+    exclude group: 'org.apache.tomcat.embed', module: 'tomcat-embed-core'
+    exclude group: 'org.apache.tomcat.embed', module: 'tomcat-embed-websocket'
+    exclude group: 'org.apache.logging.log4j', module: 'log4j-to-slf4j'
+}
+
+dependencies {
+    compileOnly('io.papermc.paper:paper-api:26.1.2.build.+')
+
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:${springBootVersion}"))
+
+    implementation('org.springframework.boot:spring-boot-starter-web')
+    implementation('org.springframework.boot:spring-boot-starter-jetty')
+    implementation('org.springframework.boot:spring-boot-starter-websocket')
+    // Jakarta WebSocket implementation for Jetty 12 / EE10
+    implementation('org.eclipse.jetty.ee10.websocket:jetty-ee10-websocket-jakarta-server')
+
+    // Route SLF4J through java.util.logging (Paper handles JUL output)
+    implementation('org.slf4j:slf4j-jdk14')
+}
+
+jar {
+    enabled = false
+}
+
+shadowJar {
+    archiveClassifier.set('')
+    archiveBaseName.set('stats-plugin')
+
+    mergeServiceFiles()
+
+    // Spring Boot 3.x autoconfig discovery files (plain text, one FQCN per line)
+    append('META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports')
+    append('META-INF/spring/org.springframework.boot.actuate.autoconfigure.web.ManagementContextConfiguration.imports')
+    append('META-INF/spring/org.springframework.context.ApplicationContextInitializer.imports')
+    append('META-INF/spring/org.springframework.context.ApplicationListener.imports')
+
+    // Legacy spring.factories. PropertiesFileTransformer is broken on JDK 25
+    // (Groovy fails to dispatch Properties.store after new Path overloads),
+    // so fall back to concatenating - safe here because our few Spring Boot
+    // artifacts don't share keys in this file.
+    append('META-INF/spring.factories')
+}
+
+build.dependsOn(shadowJar)

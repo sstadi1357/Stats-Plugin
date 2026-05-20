@@ -1,0 +1,7 @@
+name: StatsPlugin
+version: 1.0.0
+main: org.example.statsplugin.StatsPlugin
+description: Exposes real-time Minecraft server stats over a Spring Boot WebSocket.
+author: gopal
+api-version: '26.1.2'
+load: POSTWORLD

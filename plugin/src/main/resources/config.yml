@@ -1,0 +1,28 @@
+# StatsPlugin configuration.
+#
+# Paper only writes this file from the bundled defaults if it doesn't already
+# exist on disk. If you change something here in source, delete the on-disk
+# copy at plugins/StatsPlugin/config.yml and restart the server to pick it up.
+
+server:
+  # Bind address. 0.0.0.0 = all interfaces, 127.0.0.1 = localhost only.
+  host: 0.0.0.0
+  # TCP port the WebSocket server listens on. Must be open in OCI's security
+  # list / NSG AND in the host firewall (e.g. firewalld) for remote access.
+  port: 8123
+
+auth:
+  # When false, anyone who can reach the port can read the stream. Fine for a
+  # private dashboard, do not use for a public deployment.
+  #
+  # When true, clients must send HTTP Basic auth on the WebSocket handshake:
+  #     Authorization: Basic base64(username:password)
+  # Browsers cannot set custom WebSocket headers, so leave this off if you
+  # plan to connect directly from a browser-based frontend.
+  enabled: false
+  username: admin
+  password: change-me-please
+
+# How often to push a delta to all connected clients. 20 ticks = 1 second on a
+# healthy server. Lower this to 10 for 2 Hz updates, raise it to reduce load.
+push-interval-ticks: 20
